@@ -11,6 +11,10 @@
       </div>
     </div>
 
+    <div v-if="expanded && modelPath" class="model-preview">
+      <IngredientModel :model-path="modelPath" :width="110" :height="110" />
+    </div>
+
     <ul v-if="expanded && ingredient.found && ingredient.alternatives?.length" class="alts">
       <li v-for="alt in ingredient.alternatives" :key="alt.name" class="alt">
         <div class="alt-name">
@@ -36,13 +40,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import IngredientModel from './IngredientModel.vue'
+import { getIngredientModel } from '../ingredientModels.js'
 
-defineProps({
+const props = defineProps({
   ingredient: { type: Object, required: true }
 })
 
 const expanded = ref(false)
+
+const modelPath = computed(() => getIngredientModel(props.ingredient.name))
 
 function formatCarbon(v) {
   if (v < 0) return '—'
@@ -60,12 +68,10 @@ function carbonClass(v) {
 <style scoped>
 .card {
   background: #fff;
-  border: 1.5px solid #e8e8e8;
+  border: 2px solid var(--n900);
   border-radius: 10px;
   overflow: hidden;
-  transition: border-color 0.15s;
 }
-.card:hover { border-color: #bbb; }
 
 .card-header {
   display: flex;
@@ -101,6 +107,15 @@ function carbonClass(v) {
   transition: transform 0.2s;
 }
 .chevron.rotated { transform: rotate(180deg); }
+
+.model-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px 0 4px;
+  border-top: 1px solid #f0f0f0;
+  background: #fcfcfc;
+}
 
 .alts {
   list-style: none;

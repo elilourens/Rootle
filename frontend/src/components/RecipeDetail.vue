@@ -49,6 +49,10 @@
             <h3 class="panel-title">{{ selected.name }}</h3>
           </div>
 
+          <div v-if="selectedModelPath" class="model-preview">
+            <IngredientModel :model-path="selectedModelPath" :width="80" :height="80" />
+          </div>
+
           <p v-if="!selected.found" class="panel-empty">Not in database</p>
           <p v-else-if="!selected.alternatives?.length" class="panel-empty">No alternatives found</p>
 
@@ -79,11 +83,15 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
+import IngredientModel from './IngredientModel.vue'
+import { getIngredientModel } from '../ingredientModels.js'
 
 defineProps({ recipe: { type: Object, required: true } })
 
 const selected = ref(null)
+
+const selectedModelPath = computed(() => getIngredientModel(selected.value?.name))
 
 function formatCarbon(v) {
   if (v < 0) return '—'
@@ -105,7 +113,11 @@ function carbonClass(v) {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 2px solid var(--n900);
+  border-radius: 10px;
+  padding: 10px 16px;
 }
 
 .recipe-header-left {
@@ -127,7 +139,7 @@ function carbonClass(v) {
 }
 
 .recipe-title {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--n800);
   letter-spacing: -0.31px;
@@ -143,8 +155,8 @@ function carbonClass(v) {
 /* ── Two-pane layout ── */
 .layout {
   display: grid;
-  grid-template-columns: 230px 1fr;
-  gap: 20px;
+  grid-template-columns: 200px 1fr;
+  gap: 12px;
   align-items: start;
 }
 
@@ -154,13 +166,17 @@ function carbonClass(v) {
   font-weight: 500;
   color: var(--n500);
   letter-spacing: 0.04em;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
+  background: #fff;
+  border: 2px solid var(--n900);
+  border-radius: 6px;
+  padding: 5px 10px;
 }
 
 .ingredient-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 
 .ing-btn {
@@ -168,20 +184,19 @@ function carbonClass(v) {
   align-items: center;
   gap: 10px;
   width: 100%;
-  background: var(--surface-1);
-  border: 1px solid var(--n200);
+  background: #fff;
+  border: 2px solid var(--n900);
   border-radius: 5px;
-  padding: 8px 12px;
+  padding: 5px 10px;
   cursor: pointer;
   text-align: left;
   font-family: inherit;
   letter-spacing: -0.31px;
-  transition: border-color 0.12s, background 0.12s;
+  transition: background 0.12s;
   color: var(--n800);
 }
 
 .ing-btn:hover {
-  border-color: var(--n400);
   background: var(--surface-2);
 }
 
@@ -223,10 +238,10 @@ function carbonClass(v) {
 /* ── Alternatives panel ── */
 .alts-panel {
   position: relative;
-  background: var(--surface-1);
-  border: 1px solid var(--n200);
+  background: #fff;
+  border: 2px solid var(--n900);
   border-radius: 6px;
-  min-height: 340px;
+  min-height: 160px;
   overflow: hidden;
 }
 
@@ -250,7 +265,7 @@ function carbonClass(v) {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  min-height: 340px;
+  min-height: 160px;
   color: var(--n400);
   font-size: 0.78rem;
   letter-spacing: -0.31px;
@@ -269,7 +284,7 @@ function carbonClass(v) {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 18px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--n200);
 }
 
@@ -278,6 +293,15 @@ function carbonClass(v) {
   font-weight: 600;
   color: var(--n800);
   letter-spacing: -0.31px;
+}
+
+.model-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--n200);
+  background: var(--surface-2);
 }
 
 .panel-empty {
@@ -291,7 +315,7 @@ function carbonClass(v) {
 .alts-header {
   display: flex;
   align-items: flex-end;
-  padding: 9px 18px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--n200);
   background: var(--surface-2);
 }
@@ -336,7 +360,7 @@ function carbonClass(v) {
 .alt-row {
   display: flex;
   align-items: center;
-  padding: 10px 18px;
+  padding: 7px 14px;
   border-bottom: 1px solid var(--n200);
   gap: 12px;
 }

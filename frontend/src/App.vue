@@ -1,4 +1,7 @@
 <template>
+  <canvas ref="bgCanvas" class="bg-canvas"></canvas>
+  <div class="bg-grid-overlay"></div>
+
   <div class="app">
 
     <!-- Metadata strip -->
@@ -9,7 +12,11 @@
         <span>FLAVOUR MATCHING ENGINE</span>
       </div>
       <div class="card meta-card meta-right">
+        <span>44,396 RECIPES</span>
+        <span class="meta-sep">/</span>
         <span>935 INGREDIENTS</span>
+        <span class="meta-sep">/</span>
+        <span>1,792 FLAVOUR MOLECULES</span>
         <span class="meta-sep">/</span>
         <span>42 NUS SOURCES</span>
         <span class="meta-sep">/</span>
@@ -20,12 +27,15 @@
     <!-- Header -->
     <header class="header">
       <div class="card brand">
-        <h1 class="logo">Rootle</h1>
-        <p class="tagline">Sustainable ingredient swaps</p>
-      </div>
-
-      <div class="header-plant">
-        <VoxelPlant :width="300" :height="380" />
+        <div class="brand-text">
+          <h1 class="logo">Rootle</h1>
+          <p class="tagline">Sustainable ingredient swaps</p>
+          <div class="brand-btns">
+            <button class="brand-btn" @click="modal = 'how'">How it works</button>
+            <button class="brand-btn" @click="modal = 'nus'">What are NUS foods?</button>
+          </div>
+        </div>
+        <VoxelPlant :width="140" :height="160" />
       </div>
 
       <div class="card header-search">
@@ -42,8 +52,6 @@
       </div>
     </header>
 
-    <div class="divider" />
-
     <main>
       <div v-if="loading" class="status">Loading…</div>
       <div v-else-if="error" class="status error">{{ error }}</div>
@@ -53,16 +61,71 @@
     </main>
 
   </div>
+
+  <!-- Modals -->
+  <Teleport to="body">
+    <div v-if="modal" class="modal-backdrop" @click.self="modal = null">
+      <div class="modal-box">
+        <button class="modal-close" @click="modal = null">✕</button>
+
+        <template v-if="modal === 'how'">
+          <h2 class="modal-title">How it works</h2>
+          <p class="modal-body">Rootle analyses the flavour molecules shared between ingredients to suggest sustainable swaps. Search for a recipe or ingredient, and we'll find alternatives that taste similar but have a lower environmental impact.</p>
+          <ol class="modal-list">
+            <li>Search for a recipe or ingredient</li>
+            <li>Select an ingredient from the list</li>
+            <li>Browse alternatives ranked by shared flavour molecules</li>
+            <li>Check the carbon footprint of each swap</li>
+          </ol>
+        </template>
+
+        <template v-else-if="modal === 'nus'">
+          <h2 class="modal-title">What are NUS foods?</h2>
+          <p class="modal-body">NUS stands for <strong>Novel and Underutilised Species</strong> — foods that are nutritious and sustainable but rarely appear in mainstream Western diets.</p>
+          <p class="modal-body">These include insects, algae, wild plants, and lesser-known legumes. They typically require far less land, water, and energy to produce than conventional proteins and crops, making them some of the most sustainable ingredients on the planet.</p>
+          <p class="modal-body">Ingredients marked <span class="nus-inline">NUS</span> in Rootle come from verified novel and underutilised sources.</p>
+        </template>
+      </div>
+    </div>
+  </Teleport>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import SearchBar from './components/SearchBar.vue'
 import RecipeDetail from './components/RecipeDetail.vue'
 import IngredientDetail from './components/IngredientDetail.vue'
 import VoxelPlant from './components/VoxelPlant.vue'
 import { searchRecipes, searchIngredients, getRecipe, getIngredient } from './api.js'
 
+const bgCanvas = ref(null)
+
+const palette = [
+  '#ffffff', '#ffffff', '#ffffff', '#ffffff', '#ffffff',
+  '#ffffff', '#ffffff', '#eef8f2', '#e4f3eb', '#d9eee4',
+  '#cce8da', '#bfe2d0', '#b2dcc6', '#c6e9d6',
+]
+
+onMounted(() => {
+  const canvas = bgCanvas.value
+  const ctx = canvas.getContext('2d')
+  const cell = 40
+
+  canvas.width  = window.innerWidth
+  canvas.height = window.innerHeight
+
+  const cols = Math.ceil(canvas.width  / cell) + 1
+  const rows = Math.ceil(canvas.height / cell) + 1
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      ctx.fillStyle = palette[Math.floor(Math.random() * palette.length)]
+      ctx.fillRect(c * cell, r * cell, cell, cell)
+    }
+  }
+})
+
+const modal   = ref(null)
 const mode    = ref('recipe')
 const result  = ref(null)
 const loading = ref(false)
@@ -93,7 +156,7 @@ async function onSelect(name) {
 </script>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -111,18 +174,38 @@ async function onSelect(name) {
 }
 
 body {
-  font-family: 'Inter', system-ui, sans-serif;
-  background-color: var(--surface-2);
-  background-image:
-    linear-gradient(var(--n200) 1px, transparent 1px),
-    linear-gradient(90deg, var(--n200) 1px, transparent 1px);
-  background-size: 32px 32px;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  background: transparent;
   color: var(--n800);
   min-height: 100vh;
   letter-spacing: var(--ls);
 }
 
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+  display: block;
+}
+
+.bg-grid-overlay {
+  position: fixed;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 14 L20 26 M14 20 L26 20' stroke='%2380a090' stroke-width='1.2' fill='none'/%3E%3C/svg%3E"),
+    linear-gradient(rgba(100,140,120,0.35) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(100,140,120,0.35) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 40px 40px;
+  background-position: 0 0, 20px 20px, 20px 20px;
+  z-index: -1;
+  pointer-events: none;
+}
+
 .app {
+  position: relative;
+  z-index: 1;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 40px 80px;
@@ -161,17 +244,25 @@ body {
 /* ── Header ── */
 .header {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
-  gap: 32px;
-  padding: 32px 0 0;
+  gap: 20px;
+  padding: 5px 0 0;
+  margin-bottom: 10px;
 }
 
 .brand {
   display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+}
+
+.brand-text {
+  display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 20px 24px;
 }
 
 .logo {
@@ -189,11 +280,6 @@ body {
   letter-spacing: var(--ls);
 }
 
-.header-plant {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-}
 
 .header-search {
   display: flex;
@@ -202,7 +288,7 @@ body {
   justify-self: end;
   width: 100%;
   max-width: 400px;
-  padding: 20px 24px;
+  padding: 14px 24px;
 }
 
 .mode-toggle {
@@ -244,12 +330,6 @@ body {
   letter-spacing: 0.04em;
 }
 
-.divider {
-  height: 1px;
-  background: var(--n200);
-  margin-bottom: 40px;
-}
-
 /* ── Content ── */
 .status {
   text-align: center;
@@ -263,9 +343,110 @@ body {
 
 .idle {
   text-align: center;
-  padding: 80px 0;
+  padding: 28px 0;
   font-size: 0.82rem;
   color: var(--n400);
   letter-spacing: var(--ls);
+  background: #fff;
+  border: 2px solid var(--n900);
+  border-radius: 10px;
+}
+
+/* ── Brand buttons ── */
+.brand-btns {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-btn {
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--n700);
+  background: var(--surface-2);
+  border: 1.5px solid var(--n300);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  letter-spacing: var(--ls);
+  transition: border-color 0.12s, background 0.12s;
+}
+.brand-btn:hover {
+  border-color: var(--n500);
+  background: #fff;
+}
+
+/* ── Modal ── */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-box {
+  position: relative;
+  background: #fff;
+  border: 2px solid var(--n900);
+  border-radius: 12px;
+  padding: 32px 36px;
+  max-width: 480px;
+  width: 90%;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 0.85rem;
+  color: var(--n400);
+  cursor: pointer;
+  padding: 4px;
+}
+.modal-close:hover { color: var(--n800); }
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--n900);
+  margin-bottom: 14px;
+  letter-spacing: var(--ls);
+}
+
+.modal-body {
+  font-size: 0.85rem;
+  color: var(--n700);
+  line-height: 1.65;
+  letter-spacing: var(--ls);
+  margin-bottom: 10px;
+}
+
+.modal-list {
+  font-size: 0.85rem;
+  color: var(--n700);
+  line-height: 1.65;
+  letter-spacing: var(--ls);
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nus-inline {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  background: #f0fdf4;
 }
 </style>

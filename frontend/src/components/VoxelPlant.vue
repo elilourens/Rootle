@@ -1,5 +1,11 @@
 <template>
-  <canvas ref="canvas" class="voxel-canvas" :style="{ width: width + 'px', height: height + 'px' }" />
+  <canvas
+    ref="canvas"
+    class="voxel-canvas"
+    :style="{ width: width + 'px', height: height + 'px', cursor: dragging ? 'grabbing' : 'grab' }"
+    @mousedown="onMouseDown"
+    @touchstart.prevent="onTouchStart"
+  />
 </template>
 
 <script setup>
@@ -14,6 +20,53 @@ const props = defineProps({
 
 const canvas = ref(null)
 let animId, renderer
+
+// drag state
+const dragging = ref(false)
+let lastX = 0
+let lastY = 0
+let plant = null
+
+function onMouseDown(e) {
+  dragging.value = true
+  lastX = e.clientX
+  lastY = e.clientY
+}
+
+function onMouseMove(e) {
+  if (!dragging.value || !plant) return
+  const dx = e.clientX - lastX
+  const dy = e.clientY - lastY
+  plant.rotation.y += dx * 0.01
+  plant.rotation.x += dy * 0.01
+  lastX = e.clientX
+  lastY = e.clientY
+}
+
+function onMouseUp() {
+  dragging.value = false
+}
+
+function onTouchStart(e) {
+  if (!e.touches.length) return
+  dragging.value = true
+  lastX = e.touches[0].clientX
+  lastY = e.touches[0].clientY
+}
+
+function onTouchMove(e) {
+  if (!dragging.value || !plant || !e.touches.length) return
+  const dx = e.touches[0].clientX - lastX
+  const dy = e.touches[0].clientY - lastY
+  plant.rotation.y += dx * 0.01
+  plant.rotation.x += dy * 0.01
+  lastX = e.touches[0].clientX
+  lastY = e.touches[0].clientY
+}
+
+function onTouchEnd() {
+  dragging.value = false
+}
 
 onMounted(() => {
   const { width, height } = props
@@ -32,8 +85,6 @@ onMounted(() => {
   const sun = new THREE.DirectionalLight(0xffffff, 0.6)
   sun.position.set(5, 10, 5)
   scene.add(sun)
-
-  let plant = null
 
   const loader = new GLTFLoader()
   loader.load(
@@ -66,15 +117,24 @@ onMounted(() => {
 
   const animate = () => {
     animId = requestAnimationFrame(animate)
-    if (plant) plant.rotation.y += 0.004
+    if (plant && !dragging.value) plant.rotation.y += 0.004
     renderer.render(scene, camera)
   }
   animate()
+
+  window.addEventListener('mousemove', onMouseMove)
+  window.addEventListener('mouseup', onMouseUp)
+  window.addEventListener('touchmove', onTouchMove, { passive: true })
+  window.addEventListener('touchend', onTouchEnd)
 })
 
 onUnmounted(() => {
   cancelAnimationFrame(animId)
   renderer?.dispose()
+  window.removeEventListener('mousemove', onMouseMove)
+  window.removeEventListener('mouseup', onMouseUp)
+  window.removeEventListener('touchmove', onTouchMove)
+  window.removeEventListener('touchend', onTouchEnd)
 })
 </script>
 

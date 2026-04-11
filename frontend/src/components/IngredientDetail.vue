@@ -9,42 +9,58 @@
       <span v-if="ingredient.found" class="alt-count">{{ ingredient.alternatives.length }} alternatives</span>
     </div>
 
-    <div class="alts-panel">
-      <!-- Corner brackets -->
-      <span class="corner tl"></span>
-      <span class="corner tr"></span>
-      <span class="corner bl"></span>
-      <span class="corner br"></span>
+    <div class="detail-body">
 
-      <p v-if="!ingredient.found" class="panel-empty">Not in database</p>
-      <p v-else-if="!ingredient.alternatives.length" class="panel-empty">No alternatives found</p>
+      <!-- Model box -->
+      <div class="model-box">
+        <IngredientModel v-if="modelPath" :model-path="modelPath" :width="160" :height="160" />
+        <span v-else class="model-placeholder">No model</span>
+      </div>
 
-      <template v-else>
-        <div class="alts-header">
-          <span class="col-name">Ingredient</span>
-          <span class="col-shared">Shared flavour<br>molecules</span>
-          <span class="col-carbon">Carbon<br>footprint</span>
-        </div>
-        <ul class="alts-list">
-          <li v-for="alt in ingredient.alternatives" :key="alt.name" class="alt-row">
-            <div class="alt-left">
-              <span class="alt-name">{{ alt.name }}</span>
-              <span v-if="alt.isNus" class="nus-badge">NUS</span>
-            </div>
-            <div class="alt-right">
-              <span class="shared">{{ alt.sharedMolecules }}</span>
-              <span class="carbon" :class="carbonClass(alt.carbon)">{{ formatCarbon(alt.carbon) }}</span>
-            </div>
-          </li>
-        </ul>
-      </template>
+      <!-- Alternatives table -->
+      <div class="alts-panel">
+        <span class="corner tl"></span>
+        <span class="corner tr"></span>
+        <span class="corner bl"></span>
+        <span class="corner br"></span>
+
+        <p v-if="!ingredient.found" class="panel-empty">Not in database</p>
+        <p v-else-if="!ingredient.alternatives.length" class="panel-empty">No alternatives found</p>
+
+        <template v-else>
+          <div class="alts-header">
+            <span class="col-name">Ingredient</span>
+            <span class="col-shared">Shared flavour<br>molecules</span>
+            <span class="col-carbon">Carbon<br>footprint</span>
+          </div>
+          <ul class="alts-list">
+            <li v-for="alt in ingredient.alternatives" :key="alt.name" class="alt-row">
+              <div class="alt-left">
+                <span class="alt-name">{{ alt.name }}</span>
+                <span v-if="alt.isNus" class="nus-badge">NUS</span>
+              </div>
+              <div class="alt-right">
+                <span class="shared">{{ alt.sharedMolecules }}</span>
+                <span class="carbon" :class="carbonClass(alt.carbon)">{{ formatCarbon(alt.carbon) }}</span>
+              </div>
+            </li>
+          </ul>
+        </template>
+      </div>
+
     </div>
 
   </section>
 </template>
 
 <script setup>
-defineProps({ ingredient: { type: Object, required: true } })
+import { computed } from 'vue'
+import IngredientModel from './IngredientModel.vue'
+import { getIngredientModel } from '../ingredientModels.js'
+
+const props = defineProps({ ingredient: { type: Object, required: true } })
+
+const modelPath = computed(() => getIngredientModel(props.ingredient.name))
 
 function formatCarbon(v) {
   if (v < 0) return '—'
@@ -66,7 +82,11 @@ function carbonClass(v) {
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 2px solid var(--n900);
+  border-radius: 10px;
+  padding: 10px 16px;
 }
 
 .detail-header-left {
@@ -88,7 +108,7 @@ function carbonClass(v) {
 }
 
 .detail-title {
-  font-size: 1.25rem;
+  font-size: 1.05rem;
   font-weight: 600;
   color: var(--n800);
   letter-spacing: -0.31px;
@@ -101,11 +121,36 @@ function carbonClass(v) {
   flex-shrink: 0;
 }
 
+/* ── Two-column body ── */
+.detail-body {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+/* ── Model box ── */
+.model-box {
+  background: #fff;
+  border: 2px solid var(--n900);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+  padding: 12px;
+}
+
+.model-placeholder {
+  font-size: 0.75rem;
+  color: var(--n400);
+}
+
 /* ── Panel ── */
 .alts-panel {
   position: relative;
-  background: var(--surface-1);
-  border: 1px solid var(--n200);
+  background: #fff;
+  border: 2px solid var(--n900);
   border-radius: 6px;
   min-height: 200px;
   overflow: hidden;
@@ -135,7 +180,7 @@ function carbonClass(v) {
 .alts-header {
   display: flex;
   align-items: flex-end;
-  padding: 9px 18px;
+  padding: 6px 14px;
   border-bottom: 1px solid var(--n200);
   background: var(--surface-2);
 }
@@ -158,7 +203,7 @@ function carbonClass(v) {
   text-transform: uppercase;
   line-height: 1.5;
   flex-shrink: 0;
-  width: 130px;
+  width: 110px;
   text-align: right;
   padding-right: 12px;
 }
@@ -171,7 +216,7 @@ function carbonClass(v) {
   text-transform: uppercase;
   line-height: 1.5;
   flex-shrink: 0;
-  width: 100px;
+  width: 90px;
   text-align: center;
 }
 
@@ -180,7 +225,7 @@ function carbonClass(v) {
 .alt-row {
   display: flex;
   align-items: center;
-  padding: 10px 18px;
+  padding: 7px 14px;
   border-bottom: 1px solid var(--n200);
   gap: 12px;
 }
@@ -195,7 +240,7 @@ function carbonClass(v) {
 }
 
 .alt-name {
-  font-size: 0.88rem;
+  font-size: 0.85rem;
   color: var(--n800);
   letter-spacing: -0.31px;
   white-space: nowrap;
@@ -224,7 +269,7 @@ function carbonClass(v) {
 .shared {
   font-size: 0.78rem;
   color: var(--n500);
-  width: 130px;
+  width: 110px;
   text-align: right;
   padding-right: 12px;
   font-variant-numeric: tabular-nums;
@@ -235,7 +280,7 @@ function carbonClass(v) {
   font-weight: 500;
   padding: 3px 8px;
   border-radius: 4px;
-  width: 100px;
+  width: 90px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.31px;
