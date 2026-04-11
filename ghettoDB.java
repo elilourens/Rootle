@@ -19,12 +19,12 @@ public class ghettoDB {
     // Returns indices into entries[], sorted by shared molecule count descending
     public int[] getSimilarEntries(byte[] key, int limit) {
         Integer[] indices = new Integer[entries.length];
-        int[] scores = new int[entries.length];
+        double[] scores = new double[entries.length];
         for (int i = 0; i < entries.length; i++) {
             indices[i] = i;
-            scores[i] = getSharedMolecules(entries[i], key);
+            scores[i] = getJaccardSimilarity(entries[i], key);
         }
-        Arrays.sort(indices, (a, b) -> scores[b] - scores[a]);
+        Arrays.sort(indices, (a, b) -> Double.compare(scores[b], scores[a]));
         return Arrays.stream(indices).limit(limit).mapToInt(Integer::intValue).toArray();
     }
 
@@ -44,5 +44,13 @@ public class ghettoDB {
         return shared;
     }
 
-   
+    public double getJaccardSimilarity(byte[] a, byte[] b) {
+        int intersection = 0, union = 0;
+        for (int i = 0; i < a.length; i++) {
+            int ai = a[i] & 0xFF, bi = b[i] & 0xFF;
+            intersection += Integer.bitCount(ai & bi);
+            union += Integer.bitCount(ai | bi);
+        }
+        return union == 0 ? 1.0 : (double) intersection / union;
+    }
 }
