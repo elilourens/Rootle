@@ -201,14 +201,13 @@ public class Main {
     }
 
     static String findRecipe(Map<String, List<String>> recipeMap, String name) {
+        String partial = null;
+        String lname = name.toLowerCase();
         for (String title : recipeMap.keySet()) {
             if (title.equalsIgnoreCase(name)) return title;
+            if (partial == null && title.toLowerCase().contains(lname)) partial = title;
         }
-        // partial match fallback
-        for (String title : recipeMap.keySet()) {
-            if (title.toLowerCase().contains(name.toLowerCase())) return title;
-        }
-        return null;
+        return partial;
     }
 
     static Map<String, Double> loadCarbonScores(String path) throws IOException {

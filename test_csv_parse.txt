@@ -1,0 +1,7 @@
+Test 1: """16 Bean"" Pasta E Fagioli","Vinegar, Pepper"
+Expected: Title = "16 Bean" Pasta E Fagioli
+         Ingredients = Vinegar, Pepper
+
+Test 2: "Normal Recipe","Ingredient1, Ingredient2"
+Expected: Title = Normal Recipe
+         Ingredients = Ingredient1, Ingredient2
